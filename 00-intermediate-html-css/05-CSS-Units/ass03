@@ -1,0 +1,108 @@
+### 1. The Four Viewport Units
+
+| Unit   | Meaning                                      | Example                  | Behavior |
+|--------|----------------------------------------------|--------------------------|----------|
+| `vw`   | Viewport Width                               | `10vw` = 10% of viewport width | Always relative to full window width |
+| `vh`   | Viewport Height                              | `100vh` = full viewport height | Always relative to full window height |
+| `vmin` | Viewport Minimum (smaller dimension)         | `10vmin`                 | Uses the smaller of width or height |
+| `vmax` | Viewport Maximum (larger dimension)          | `10vmax`                 | Uses the larger of width or height |
+
+**Note**: `vmax` has limited support in very old browsers (no IE/Edge legacy).
+
+These units work anywhere a length is accepted: `font-size`, `width`, `height`, `margin`, `padding`, `border`, `box-shadow`, etc.
+
+### 2. Responsive Typography (Fluid Text)
+
+Pure `vw` can make text too small or too large quickly.  
+**Better approach**: Combine with `calc()` for smooth scaling ("CSS locks").
+
+```css
+body {
+  font-size: calc(16px + 1vw);     /* Base 16px + 1px per 100px of width */
+  line-height: calc(1.1em + 0.5vw);
+}
+
+h1 {
+  font-size: calc(1.2em + 3vw);    /* Headings grow faster */
+}
+```
+
+**Tips**:
+- Pair with media queries for min/max caps if needed.
+- `calc()` with `px`/`em` + viewport unit preserves browser zoom accessibility.
+- Modern enhancement: Use `clamp()` → `font-size: clamp(1rem, 4vw, 3rem);`
+
+### 3. Full-Height Layouts & Heroes
+
+- **Full viewport height**:
+  ```css
+  body {
+    min-height: 100vh;     /* Better than height: 100vh for growing content */
+  }
+  ```
+
+- **CSS Grid sticky footer**:
+  ```css
+  body {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;   /* header, main, footer */
+  }
+  ```
+
+- **Hero sections**:
+  ```css
+  .hero {
+    min-height: 90vh;
+    max-height: 85vh;
+  }
+  ```
+
+**Gotcha on mobile**: `100vh` often includes the browser UI (address bar) on iOS Safari → content overflows or looks wrong.  
+**Fixes**:
+- Use `min-height: 100dvh` (dynamic viewport, modern browsers).
+- Or JavaScript to set a custom `--vh` variable based on `window.innerHeight`.
+
+### 4. Fluid Aspect Ratios
+
+Keep perfect ratios (e.g., 16:9 video) while staying responsive:
+
+```css
+.video-container {
+  width: 100vw;
+  height: calc(100vw * (9 / 16));     /* 16:9 ratio */
+  max-width: 1200px;
+  max-height: calc(1200px * (9 / 16));
+}
+```
+
+Use `vmin` inside for content that scales with both dimensions.
+
+### 5. Breaking Out of Containers (Full-Width Elements)
+
+Make an element span the full viewport even when inside a centered container:
+
+```css
+.full-bleed {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  width: 100vw;
+}
+```
+
+This is a classic trick for hero banners or full-width sections inside max-width wrappers.
+
+### 6. Creative / Fun Uses Mentioned
+- Scroll indicators using `background-size` with `calc(100% - 100vh ...)`
+- Parallax-like backgrounds
+- Scaling slide decks or embedded content with `vmin`
+- Fluid typography that feels alive without media queries
+
+### 7. Browser Support & Modern Notes (2026)
+- Excellent support in all modern browsers.
+- Older gotcha: Mobile Safari `vh` behavior → prefer `dvh` (dynamic viewport height) or `svh`/`lvh` (small/large viewport) when available.
+- Combine with `clamp()`, `min()`, `max()`, and `calc()` for even more power.
+
+**Key Takeaway from the Article**:  
+Viewport units shine for fluid, viewport-aware designs — especially typography, full-screen sections, and breaking container constraints. They make layouts feel more "alive" and responsive.
+
